@@ -1,0 +1,65 @@
+name: Build and deploy GitHub Pages
+
+on:
+  push:
+    branches: [main, mobile-reading]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy this ref to GitHub Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out UI source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out pinned upstream site snapshot
+        uses: actions/checkout@v4
+        with:
+          repository: JosephZZ/Understanding-the-Riemann-Hypothesis-Proof
+          ref: 82aa45e4185429f4340ac6bca69b44f0d7262910
+          path: _upstream
+          sparse-checkout: docs
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test build and JavaScript syntax
+        run: |
+          python -m unittest discover -s tools -p test_build_site.py
+          node --check web/mobile-reader.js
+      - name: Assemble static site
+        run: python tools/build_site.py --source _upstream/docs --output _site
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy)
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

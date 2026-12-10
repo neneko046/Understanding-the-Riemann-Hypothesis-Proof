@@ -1,11 +1,34 @@
-# Mobile reader
+# Mobile reader and Pages CI
 
-The `mobile-reading` branch adds a reading-first layout at widths of 860 CSS pixels or less. The desktop reader and mathematical content are unchanged.
+The site is assembled in GitHub Actions. Generated HTML is no longer checked into this branch. The editable mobile UI is in `web/mobile-reader.css` and `web/mobile-reader.js`; `tools/build_site.py` assembles the complete site in the ignored `_site/` directory, injecting only two asset references into the original reader. There is no client-side HTML loader.
 
-- `docs/reader-base.html` is the unmodified upstream reader blob (also usable directly).
-- `docs/index.html` and `docs/reader.html` load it at the original URL and add the stylesheet and navigation script. This avoids rewriting the multi-megabyte generated file through the GitHub connector.
-- `docs/mobile-reader.css` and `docs/mobile-reader.js` contain the responsive enhancements.
-- The existing scrollable reading pane is intentionally retained because continuous-reading navigation uses its scroll offsets.
-- The original upstream build copies the generated site from an external source tree; a rebuild may replace these files. To regenerate direct HTML without the loader, run `python tools/materialize_mobile_reader.py` in the repository after obtaining the original generated reader. This preserves the upstream content and injects only the two asset references.
+## Source boundary
 
-Manual browser checks: at 360/390/430/768/860 CSS px, verify Contents opens the radial/tree/outline and closes on a selection; Menu exposes language and mode controls; switching languages works; direct unit links, browser Back, named results, continuous mode, and wide roadmap scrolling work; at 1024 px or above confirm the original split layout. No browser/device testing was performed as part of this commit.
+The upstream repository's `tools/docs.py` copies an already-generated site from `$RH_ROOT/rh-work/site-v1`. The original authoring inputs and generator are not all present in the public repository. Therefore the CI uses the upstream **published snapshot**, pinned to commit `82aa45e4185429f4340ac6bca69b44f0d7262910`, as a build input. This preserves all proof text, Lean links, diagrams, vendor assets, and other pages; it is not a from-scratch mathematical exposition rebuild. To adopt upstream changes, review the new snapshot and update the pinned commit in the workflow and the local instructions together.
+
+## Local build
+
+From the root of this fork, with Python 3 and Git:
+
+```sh
+git clone --no-checkout https://github.com/JosephZZ/Understanding-the-Riemann-Hypothesis-Proof.git _upstream
+git -C _upstream sparse-checkout init --cone
+git -C _upstream sparse-checkout set docs
+git -C _upstream checkout --detach 82aa45e4185429f4340ac6bca69b44f0d7262910
+python -m unittest discover -s tools -p test_build_site.py
+python tools/build_site.py --source _upstream/docs --output _site
+python -m http.server 8000 --directory _site
+```
+
+Open http://localhost:8000/ in a browser. Remove the generated `_site/` directory before rebuilding. The original upstream regeneration scripts are retained for reference; running them with the external workspace can recreate tracked-style publication outputs but is not the fork's Pages build.
+
+## GitHub Pages
+
+1. In the fork, enable Actions if GitHub disabled them on creation.
+2. In Settings → Pages → Build and deployment, select **GitHub Actions** (not Deploy from a branch).
+3. Pushes to `mobile-reading` and pull requests to `main` build and upload a Pages artifact without publishing. Merging to `main` triggers deployment; after the workflow is on the default branch, manual dispatch can opt in to deployment. The github-pages environment must allow the selected deployment ref.
+4. Check the Actions run and its deploy job for the published URL. No Pages settings are changed by this commit.
+
+## Mobile checks
+
+At 360/390/430/768/860 CSS pixels, verify Contents opens the radial/tree/outline and closes on selection; Menu exposes language and mode controls; switching languages works; direct unit links, browser Back, named results, continuous mode, and wide roadmap scrolling work. At 1024 pixels and above, confirm the original split layout. The original scrollable reading pane remains because continuous reading uses its scroll offsets.

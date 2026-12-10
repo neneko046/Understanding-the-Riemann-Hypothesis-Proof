@@ -4,3 +4,8 @@ tools/reorg/state/
 __pycache__/
 
 *.bak-*
+
+# CI website output and pinned upstream checkout
+/_site/
+/_upstream/
+/docs/

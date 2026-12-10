@@ -15,11 +15,11 @@ background library `src/Lib` is cited, not translated or re-proved.
 ## How to read it
 
 1. The Proof Roadmap ([site](https://josephzz.github.io/Understanding-the-Riemann-Hypothesis-Proof/overview.html), also [GUIDE.md](GUIDE.md)): the statement, the route of the proof, the key tricks.
-2. The Proof Breakdown ([site](https://josephzz.github.io/Understanding-the-Riemann-Hypothesis-Proof/), also in [docs/](docs/)) — the tree of theorems with the
+2. The Proof Breakdown ([site](https://josephzz.github.io/Understanding-the-Riemann-Hypothesis-Proof/), mobile version: [fork site](https://neneko046.github.io/Understanding-the-Riemann-Hypothesis-Proof/) (after deployment)) — the tree of theorems with the
    explanation of every theorem, its propositions and the definitions at hand.
-3. The Full Proof ([HTML](docs/journal.html)) — the proof written as a concise journal-style paper.
+3. The Full Proof ([HTML](https://josephzz.github.io/Understanding-the-Riemann-Hypothesis-Proof/journal.html)) — the proof written as a concise journal-style paper.
 4. [long_paper.md](long_paper.md) — the Detailed Proof in Human Language, a precise translation of
-   the Lean proof into mathematics ([HTML](docs/long_paper.html)): one section per theorem,
+   the Lean proof into mathematics ([HTML](https://josephzz.github.io/Understanding-the-Riemann-Hypothesis-Proof/long_paper.html)): one section per theorem,
    Appendix A for propositions, lemmas and cited results, Appendix D for the 1,368 definitions.
 5. [units/](units/) — one folder per theorem, nested like the Detailed Proof's sections: `README.md`
    (explanation), `paper.md` (the theorem's section of the Detailed Proof), and its Lean code.
@@ -72,8 +72,7 @@ a proof that its statement is equivalent to the original Lean statement (`fideli
 - `library/` — the library of propositions, lemmas and cited results (Appendix A entries with their
   statements and code locations) and the definitions.
 - `long_paper.md` (the Detailed Proof in Human Language), `GUIDE.md` (the Proof Roadmap), `ORIGINAL_PROOF_ISSUES.md`,
-  `docs/` (the site: Proof Roadmap, Proof Breakdown, Full Proof (journal style), Detailed Proof
-  in Human Language, Detected Issues in the Original Proof, AI Explanation Method, Results).
+  `web/` (mobile reader source assets); the published site is assembled by GitHub Actions from a pinned upstream snapshot. See [MOBILE_READER.md](MOBILE_READER.md).
 - `index.tsv` — every Lean declaration → its file and line here and in the original project;
   `units.tsv` — every theorem → section, label, folder.
 - `tools/` — the scripts that regenerate this layout from the sources.
