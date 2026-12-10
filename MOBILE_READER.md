@@ -26,7 +26,7 @@ Open http://localhost:8000/ in a browser. Remove the generated `_site/` director
 
 1. In the fork, enable Actions if GitHub disabled them on creation.
 2. In Settings → Pages → Build and deployment, select **GitHub Actions** (not Deploy from a branch).
-3. Pushes to `mobile-reading` and pull requests to `main` build and upload a Pages artifact without publishing. Merging to `main` triggers deployment; after the workflow is on the default branch, manual dispatch can opt in to deployment. The github-pages environment must allow the selected deployment ref.
+3. Pushes to `mobile-reading` and `main` build and publish to the same GitHub Pages URL; pull requests build without publishing. To preview the mobile branch without merging, allow `mobile-reading` in Settings → Environments → github-pages → Deployment branches and tags. After merging, remove `mobile-reading` from the push/deploy conditions if only `main` should publish.
 4. Check the Actions run and its deploy job for the published URL. No Pages settings are changed by this commit.
 
 ## Mobile checks
